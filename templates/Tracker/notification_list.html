@@ -1,0 +1,47 @@
+{% extends "Tracker/base.html" %}
+
+{% block title %}Notifications · Service Rétention{% endblock %}
+
+{% block content %}
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">VOTRE BOÎTE DE RÉCEPTION</p>
+            <h1>Notifications</h1>
+            <p class="muted">Les nouvelles attributions de dossiers qui vous concernent.</p>
+        </div>
+        <span class="count-chip">{{ unread_notification_count }} non lue{{ unread_notification_count|pluralize:"s" }}</span>
+    </section>
+
+    <section class="content-card">
+        <div class="section-heading">
+            <div><p class="eyebrow">ATTRIBUTIONS ET MISES À JOUR</p><h2>Activité récente</h2></div>
+        </div>
+        {% if notifications %}
+            <ol class="notification-list">
+                {% for notification in notifications %}
+                    <li class="notification-item {% if not notification.read_at %}notification-unread{% endif %}">
+                        <span class="notification-dot" aria-hidden="true"></span>
+                        <div class="notification-copy">
+                            <p>{{ notification.message }}</p>
+                            <span>{{ notification.created_at|date:"d/m/Y à H:i" }} · {{ notification.reclamation.étudiant.destination.name }}</span>
+                        </div>
+                        {% if notification.read_at %}
+                            <a class="button button-secondary notification-action" href="{% url 'reclamation-detail' notification.reclamation_id %}">Ouvrir le dossier</a>
+                        {% else %}
+                            <form method="post" action="{% url 'notification-mark-read' notification.pk %}">
+                                {% csrf_token %}
+                                <button class="button button-secondary notification-action" type="submit">Voir le dossier</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">♧</span>
+                <h3>Vous êtes à jour</h3>
+                <p>Les dossiers qui vous seront attribués apparaîtront ici.</p>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

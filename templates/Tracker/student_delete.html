@@ -1,0 +1,28 @@
+{% extends "Tracker/base.html" %}
+
+{% block title %}Supprimer un étudiant · Service Rétention{% endblock %}
+
+{% block content %}
+    <div class="breadcrumb"><a href="{% url 'student-list' %}">Étudiants</a><span aria-hidden="true">/</span><span>Suppression</span></div>
+    <section class="page-heading">
+        <div><p class="eyebrow">GESTION DES ÉTUDIANTS</p><h1>Supprimer un étudiant</h1></div>
+    </section>
+    <section class="content-card form-card">
+        <div class="case-body">
+            {% if deletion_blocked %}
+                <div class="form-alert" role="alert">
+                    Suppression impossible : cet étudiant est lié à {{ case_count }} dossier{{ case_count|pluralize:"s" }}. Les dossiers et leur historique doivent être conservés.
+                </div>
+            {% else %}
+                <p>Confirmez-vous la suppression de <strong>{{ student.first_name }} {{ student.last_name }}</strong> ?</p>
+                <p class="muted">Un étudiant lié à des dossiers ne peut pas être supprimé.</p>
+                <form method="post" action="{% url 'student-delete' student.pk %}" class="form-actions">
+                    {% csrf_token %}
+                    <a class="button button-secondary" href="{% url 'student-list' %}">Annuler</a>
+                    <button class="button button-primary button-danger" type="submit">Confirmer la suppression</button>
+                </form>
+            {% endif %}
+            {% if deletion_blocked %}<p class="form-actions"><a class="button button-secondary" href="{% url 'student-list' %}">Retour aux étudiants</a></p>{% endif %}
+        </div>
+    </section>
+{% endblock %}

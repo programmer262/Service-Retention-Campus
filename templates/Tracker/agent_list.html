@@ -1,0 +1,55 @@
+{% extends "Tracker/base.html" %}
+
+{% block title %}Équipe agents · Service Rétention{% endblock %}
+
+{% block content %}
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">SUIVI D’ÉQUIPE</p>
+            <h1>Équipe agents</h1>
+            <p class="muted">Activité des agents{% if selected_destination %} pour {{ selected_destination.name }}{% else %} sur les destinations qui vous sont attribuées{% endif %}.</p>
+        </div>
+    </section>
+    {% if destinations|length > 1 %}
+        <form method="get" action="{% url 'agent-list' %}" class="destination-toolbar compact-toolbar">
+            <p class="filter-description">Filtrez l’activité de l’équipe par destination.</p>
+            <label class="destination-control">
+                <span>Destination</span>
+                <select name="destination" onchange="this.form.submit()">
+                    <option value="">Toutes les destinations</option>
+                    {% for destination in destinations %}
+                        <option value="{{ destination.pk }}" {% if selected_destination.pk == destination.pk %}selected{% endif %}>{{ destination.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <noscript><button class="button button-secondary" type="submit">Appliquer</button></noscript>
+        </form>
+    {% endif %}
+    <section class="content-card">
+        <div class="section-heading">
+            <div><p class="eyebrow">VUE D’ENSEMBLE</p><h2>Tous les agents</h2></div>
+            <span class="count-chip">{{ agents|length }} agent{{ agents|length|pluralize:"s" }}</span>
+        </div>
+        {% if agents %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th scope="col">Agent</th><th scope="col">E-mail professionnel</th><th scope="col">Téléphone</th><th scope="col">Dossiers suivis</th><th scope="col">En cours</th><th scope="col">Dernière mise à jour</th></tr></thead>
+                    <tbody>
+                        {% for summary in agents %}
+                            <tr>
+                                <td class="table-primary"><span class="agent-avatar" aria-hidden="true">{{ summary.agent.first_name|first|upper }}</span>{{ summary.agent.first_name }} {{ summary.agent.last_name }}{% if summary.agent.is_team_leader %}<span class="role-tag">Team leader</span>{% endif %}</td>
+                                <td><a class="table-link" href="mailto:{{ summary.agent.email_professionel }}">{{ summary.agent.email_professionel }}</a></td>
+                                <td>{{ summary.agent.Numéro_Téléphone }}</td>
+                                <td>{{ summary.case_count }}</td>
+                                <td>{{ summary.open_count }}</td>
+                                <td>{% if summary.last_update %}{{ summary.last_update|date:"d/m/Y" }}{% else %}<span class="muted">Aucune activité</span>{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state"><span class="empty-icon" aria-hidden="true">♙</span><h3>Aucun agent enregistré</h3><p>Les agents apparaîtront ici une fois leurs comptes configurés.</p></div>
+        {% endif %}
+    </section>
+{% endblock %}

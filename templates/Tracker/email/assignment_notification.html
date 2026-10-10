@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nouveau dossier attribué</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f3f6f3;font-family:Arial,Helvetica,sans-serif;color:#24332b;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f3f6f3;padding:32px 12px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e4ebe5;border-radius:16px;overflow:hidden;">
+                    <tr>
+                        <td style="padding:26px 32px;background-color:#ffffff;border-bottom:1px solid #edf1ed;">
+                            <img src="cid:campus-logo" width="190" alt="Campus International Privé" style="display:block;width:190px;max-width:100%;height:auto;border:0;">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:32px 32px 12px;">
+                            <p style="margin:0 0 10px;color:#27804d;font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;">Service Rétention · Nouvelle attribution</p>
+                            <h1 style="margin:0;color:#183b2b;font-size:25px;line-height:1.3;">Bonjour {{ agent.first_name }}, un dossier vous est attribué</h1>
+                            <p style="margin:14px 0 0;color:#5c6d62;font-size:15px;line-height:1.65;">{{ actor_name }} vous a confié cette réclamation. Retrouvez les informations principales ci-dessous.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:16px 32px 28px;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #e4ebe5;border-radius:12px;border-collapse:separate;">
+                                <tr>
+                                    <td colspan="2" style="padding:17px 18px;background-color:#f5f8f5;border-bottom:1px solid #e4ebe5;">
+                                        <p style="margin:0 0 5px;color:#718076;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;">Réclamation</p>
+                                        <p style="margin:0;color:#183b2b;font-size:19px;font-weight:bold;line-height:1.4;">{{ reclamation.title }}</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="50%" style="padding:15px 18px;border-bottom:1px solid #edf1ed;">
+                                        <p style="margin:0 0 5px;color:#718076;font-size:11px;text-transform:uppercase;">Étudiant</p>
+                                        <p style="margin:0;color:#24332b;font-size:14px;font-weight:bold;">{{ student_name }}</p>
+                                    </td>
+                                    <td width="50%" style="padding:15px 18px;border-bottom:1px solid #edf1ed;">
+                                        <p style="margin:0 0 5px;color:#718076;font-size:11px;text-transform:uppercase;">Destination</p>
+                                        <p style="margin:0;color:#24332b;font-size:14px;font-weight:bold;">{{ destination }}</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="50%" style="padding:15px 18px;border-bottom:1px solid #edf1ed;">
+                                        <p style="margin:0 0 5px;color:#718076;font-size:11px;text-transform:uppercase;">Type de problème</p>
+                                        <p style="margin:0;color:#24332b;font-size:14px;">{{ problem_type }}</p>
+                                    </td>
+                                    <td width="50%" style="padding:15px 18px;border-bottom:1px solid #edf1ed;">
+                                        <p style="margin:0 0 5px;color:#718076;font-size:11px;text-transform:uppercase;">Statut</p>
+                                        <p style="margin:0;color:#24332b;font-size:14px;">{{ reclamation.status }}</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="padding:15px 18px;border-bottom:1px solid #edf1ed;">
+                                        <p style="margin:0 0 7px;color:#718076;font-size:11px;text-transform:uppercase;">Description de la demande</p>
+                                        <p style="margin:0;color:#34463a;font-size:14px;line-height:1.65;white-space:pre-line;">{{ reclamation.Probléme }}</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="padding:15px 18px;border-bottom:1px solid #edf1ed;">
+                                        <p style="margin:0 0 7px;color:#718076;font-size:11px;text-transform:uppercase;">Solution proposée</p>
+                                        <p style="margin:0;color:#34463a;font-size:14px;line-height:1.65;white-space:pre-line;">{{ reclamation.Solution_proposée|default:"Aucune solution renseignée pour le moment." }}</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="50%" style="padding:15px 18px;">
+                                        <p style="margin:0 0 5px;color:#718076;font-size:11px;text-transform:uppercase;">Date de réclamation</p>
+                                        <p style="margin:0;color:#24332b;font-size:14px;">{{ created_at|date:"d/m/Y à H:i" }}</p>
+                                    </td>
+                                    <td width="50%" style="padding:15px 18px;">
+                                        <p style="margin:0 0 5px;color:#718076;font-size:11px;text-transform:uppercase;">Téléphone étudiant</p>
+                                        <p style="margin:0;color:#24332b;font-size:14px;">{{ student.Numéro_Téléphone }}</p>
+                                    </td>
+                                </tr>
+                            </table>
+                            <p style="margin:22px 0 0;color:#5c6d62;font-size:14px;line-height:1.65;">Connectez-vous à votre espace Service Rétention pour consulter le dossier, enregistrer vos échanges et mettre à jour son statut.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:18px 32px;background-color:#f7f9f7;border-top:1px solid #edf1ed;">
+                            <p style="margin:0;color:#7a887e;font-size:12px;line-height:1.6;">Message automatique du Service Rétention. Merci de ne pas répondre directement à cet email.</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{% extends "Tracker/base.html" %}
+
+{% block title %}Réclamations · Service Rétention{% endblock %}
+
+{% block content %}
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">DOSSIERS ÉTUDIANTS</p>
+            <h1>Réclamations</h1>
+            <p class="muted">
+                {% if role == "manager" %}Dossiers des destinations qui vous sont attribuées.
+                {% elif role == "agent" %}Dossiers dont vous assurez le suivi.
+                {% else %}Dossiers accessibles à votre rôle.{% endif %}
+                {% if selected_destination %} Destination : {{ selected_destination.name }}.{% endif %}
+            </p>
+        </div>
+        {% if role == "team_leader" %}
+            <a class="button button-primary" href="{% url 'reclamation-create' %}">＋ Nouvelle réclamation</a>
+        {% endif %}
+    </section>
+
+    <section class="content-card">
+        <form method="get" class="filter-bar" role="search">
+            {% if destinations %}
+                <label class="filter-select">
+                    <span class="visually-hidden">Filtrer par destination</span>
+                    <select name="destination">
+                        <option value="">Toutes les destinations</option>
+                        {% for destination in destinations %}
+                            <option value="{{ destination.pk }}" {% if selected_destination.pk == destination.pk %}selected{% endif %}>{{ destination.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            {% endif %}
+            <label class="search-field">
+                <span class="visually-hidden">Rechercher un dossier, un étudiant ou un agent</span>
+                <input type="search" name="q" value="{{ query }}" placeholder="Rechercher un dossier, un étudiant…">
+            </label>
+            <label class="filter-select">
+                <span class="visually-hidden">Filtrer par statut</span>
+                <select name="status">
+                    <option value="">Tous les statuts</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="filter-select">
+                <span class="visually-hidden">Filtrer par type de problème</span>
+                <select name="type">
+                    <option value="">Tous les types</option>
+                    {% for value, label in type_choices %}
+                        <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button class="button button-secondary" type="submit">Filtrer</button>
+            <button class="button button-secondary" type="submit" name="export" value="csv">Exporter le tableau (Excel/CSV)</button>
+            {% if query or selected_status or selected_type or selected_destination %}<a class="clear-link" href="{% url 'reclamation-list' %}">Effacer</a>{% endif %}
+        </form>
+        {% if reclamations %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th scope="col">Dossier</th><th scope="col">Type de problème</th><th scope="col">Étudiant</th><th scope="col">Destination</th><th scope="col">Agent</th><th scope="col">Interactions</th><th scope="col">Dernière activité</th><th scope="col">Statut</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for reclamation in reclamations %}
+                            <tr>
+                                <td class="table-primary"><a class="table-link" href="{% url 'reclamation-detail' reclamation.pk %}">{{ reclamation.title }}</a></td>
+                                <td>{{ reclamation.get_type_de_probléme_display }}</td>
+                                <td>{{ reclamation.étudiant.first_name }} {{ reclamation.étudiant.last_name }}<span class="table-subline">ID {{ reclamation.étudiant.service_id }}</span></td>
+                                <td>{{ reclamation.étudiant.destination.name }}</td>
+                                <td>{% if reclamation.agent %}{{ reclamation.agent.first_name }} {{ reclamation.agent.last_name }}{% else %}<span class="muted">Non assigné</span>{% endif %}</td>
+                                <td>{{ reclamation.interaction_count }}</td>
+                                <td>{% if reclamation.last_update %}{{ reclamation.last_update|date:"d/m/Y" }}{% else %}Créé le {{ reclamation.created_at|date:"d/m/Y" }}{% endif %}</td>
+                                <td><span class="status status-{{ reclamation.status|slugify }}">{{ reclamation.status }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">◎</span>
+                <h3>Aucun dossier trouvé</h3>
+                <p>Essayez de modifier votre recherche ou votre filtre.</p>
+                {% if role == "team_leader" %}<a class="button button-secondary" href="{% url 'reclamation-create' %}">Créer une réclamation</a>{% endif %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

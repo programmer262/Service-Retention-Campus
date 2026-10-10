@@ -1,0 +1,75 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f4">
+    <title>Connexion · Student Care</title>
+    <link rel="stylesheet" href="{% static 'Tracker/css/app.css' %}">
+</head>
+<body class="login-page">
+    <main class="login-layout">
+        <section class="login-intro" aria-labelledby="welcome-title">
+            <a class="brand" href="{% url 'login' %}" aria-label="Service Rétention, accueil">
+                <span class="brand-mark brand-logo"><img src="{% static 'fields/Campus International Logo.jpeg' %}" alt="Campus International Privé"></span>
+                <span>Student <strong>Care</strong></span>
+            </a>
+            <div class="intro-copy">
+                <p class="eyebrow">ESPACE DE GESTION</p>
+                <h1 id="welcome-title">Chaque demande mérite une attention particulière.</h1>
+                <p class="intro-text">Retrouvez au même endroit le suivi des étudiants, des réclamations et de votre équipe.</p>
+            </div>
+            <p class="intro-footnote">Un suivi plus simple, des réponses plus humaines.</p>
+        </section>
+
+        <section class="login-panel" aria-labelledby="login-title">
+            <div class="login-card">
+                <p class="eyebrow">BON RETOUR</p>
+                <h2 id="login-title">Connexion</h2>
+                <p class="muted">Connectez-vous avec votre compte professionnel.</p>
+
+                <form method="post" class="login-form">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="form-alert" role="alert">
+                            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                        </div>
+                    {% endif %}
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                    <div class="form-field">
+                        <label for="{{ form.username.id_for_label }}">Nom d’utilisateur</label>
+                        <input
+                            type="text"
+                            name="{{ form.username.html_name }}"
+                            id="{{ form.username.id_for_label }}"
+                            value="{{ form.username.value|default_if_none:'' }}"
+                            autocomplete="username"
+                            autofocus
+                            required
+                        >
+                        {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.password.id_for_label }}">Mot de passe</label>
+                        <input
+                            type="password"
+                            name="{{ form.password.html_name }}"
+                            id="{{ form.password.id_for_label }}"
+                            autocomplete="current-password"
+                            required
+                        >
+                        {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    </div>
+
+                    <button class="button button-primary button-wide" type="submit">Se connecter <span aria-hidden="true">→</span></button>
+                </form>
+                <p class="login-help">Besoin d’un accès ? Contactez votre administrateur.</p>
+            </div>
+            <footer class="login-footer">Accès réservé aux membres autorisés.</footer>
+        </section>
+    </main>
+</body>
+</html>

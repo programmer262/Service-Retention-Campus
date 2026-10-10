@@ -1,0 +1,168 @@
+{% extends "Tracker/base.html" %}
+
+{% block title %}Vue d’ensemble · Student Care{% endblock %}
+
+{% block content %}
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">VOTRE ACTIVITÉ</p>
+            <h1>Bonjour{% if user.first_name %}, {{ user.first_name }}{% endif %} <span aria-hidden="true">👋</span></h1>
+            {% if role == "manager" %}
+                <p class="muted">Suivez les dossiers et les agents de vos destinations.</p>
+            {% elif role == "superuser" %}
+                <p class="muted">Contrôlez l’ensemble des dossiers, agents et destinations du service.</p>
+            {% elif role == "team_leader" %}
+                <p class="muted">Créez les dossiers et attribuez-les aux agents de l’équipe.</p>
+            {% else %}
+                <p class="muted">Retrouvez les dossiers qui vous sont attribués et consignez chaque échange.</p>
+            {% endif %}
+        </div>
+        {% if role == "team_leader" or role == "superuser" %}
+            <a class="button button-primary" href="{% url 'reclamation-create' %}">＋ Nouvelle réclamation</a>
+        {% endif %}
+    </section>
+
+    {% if destinations|length > 1 %}
+        <form method="get" action="{% url 'dashboard' %}" class="destination-toolbar">
+            <div>
+                <p class="eyebrow">PÉRIMÈTRE DES INDICATEURS</p>
+                <p class="filter-description">{% if selected_destination %}Statistiques et activité pour {{ selected_destination.name }}.{% else %}Statistiques et activité pour toutes vos destinations.{% endif %}</p>
+            </div>
+            <label class="destination-control">
+                <span>Destination</span>
+                <select name="destination" onchange="this.form.submit()">
+                    <option value="">Toutes les destinations</option>
+                    {% for destination in destinations %}
+                        <option value="{{ destination.pk }}" {% if selected_destination.pk == destination.pk %}selected{% endif %}>{{ destination.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <noscript><button class="button button-secondary" type="submit">Appliquer</button></noscript>
+        </form>
+    {% endif %}
+
+    <section class="stats-grid" aria-label="Indicateurs clés">
+        <article class="stat-card">
+            <span class="stat-icon stat-icon-blue" aria-hidden="true">♙</span>
+            <p class="stat-label">Étudiants suivis</p>
+            <p class="stat-value">{{ stats.student_count }}</p>
+            <p class="stat-note">dans votre périmètre</p>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon stat-icon-violet" aria-hidden="true">⌖</span>
+            <p class="stat-label">Destinations</p>
+            <p class="stat-value">{{ stats.destination_count }}</p>
+            <p class="stat-note">avec des dossiers visibles</p>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon stat-icon-amber" aria-hidden="true">◷</span>
+            <p class="stat-label">En cours</p>
+            <p class="stat-value">{{ stats.open_count }}</p>
+            <p class="stat-note">dossiers à suivre</p>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon stat-icon-green" aria-hidden="true">✓</span>
+            <p class="stat-label">Résolues</p>
+            <p class="stat-value">{{ stats.resolved_count }}</p>
+            <p class="stat-note">dossiers résolus</p>
+        </article>
+    </section>
+
+    {% if role == "manager" or role == "superuser" %}
+        <section class="content-card" aria-labelledby="team-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">SUIVI D’ÉQUIPE</p>
+                    <h2 id="team-title">Activité des agents</h2>
+                </div>
+                <a class="text-link" href="{% url 'agent-list' %}{% if selected_destination %}?destination={{ selected_destination.pk }}{% endif %}">Voir l’équipe <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th scope="col">Agent</th><th scope="col">{% if role == "superuser" %}Dossiers{% else %}Dossiers dans vos destinations{% endif %}</th><th scope="col">En cours</th><th scope="col">Dernière mise à jour</th></tr></thead>
+                    <tbody>
+                        {% for summary in agent_summaries|slice:":5" %}
+                            <tr>
+                                <td class="table-primary">{{ summary.agent.first_name }} {{ summary.agent.last_name }}</td>
+                                <td>{{ summary.case_count }}</td>
+                                <td>{{ summary.open_count }}</td>
+                                <td>{% if summary.last_update %}{{ summary.last_update|date:"d/m/Y" }}{% else %}<span class="muted">Aucune activité</span>{% endif %}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4">Aucun agent enregistré.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+
+    {% if role == "manager" or role == "superuser" %}
+        <section class="content-card activity-card" aria-labelledby="activity-title">
+            <div class="section-heading">
+                <div><p class="eyebrow">JOURNAL DE L’ÉQUIPE</p><h2 id="activity-title">Dernières actions</h2></div>
+            </div>
+            {% if recent_actions %}
+                <ol class="activity-list">
+                    {% for action in recent_actions %}
+                        <li class="activity-item">
+                            <span class="activity-icon {% if action.kind == 'assignment' %}activity-icon-assignment{% else %}activity-icon-contact{% endif %}" aria-hidden="true">{% if action.kind == "assignment" %}＋{% else %}↗{% endif %}</span>
+                            <div class="activity-copy">
+                                <div class="activity-title-line">
+                                    <strong>{{ action.actor.get_full_name|default:action.actor.username|default:"Équipe" }}</strong>
+                                    <span>{{ action.label }}</span>
+                                    <span class="activity-time">{{ action.timestamp|date:"d/m/Y H:i" }}</span>
+                                </div>
+                                <a class="activity-case" href="{% url 'reclamation-detail' action.reclamation.pk %}">{{ action.reclamation.title }}</a>
+                                <p>{{ action.description|truncatechars:150 }}</p>
+                            </div>
+                            <span class="status status-{{ action.status|slugify }}">{{ action.status }}</span>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <div class="empty-state compact-empty"><h3>Aucune activité enregistrée</h3><p>Les créations de dossiers et les suivis des agents apparaîtront ici.</p></div>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <section class="content-card" aria-labelledby="recent-title">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">DERNIÈRE ACTIVITÉ</p>
+                <h2 id="recent-title">{% if role == "agent" %}Mes dossiers récents{% else %}Réclamations récemment mises à jour{% endif %}</h2>
+            </div>
+            <a class="text-link" href="{% url 'reclamation-list' %}{% if selected_destination %}?destination={{ selected_destination.pk }}{% endif %}">Tous les dossiers <span aria-hidden="true">→</span></a>
+        </div>
+
+        {% if recent_reclamations %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th scope="col">Dossier</th><th scope="col">Type de problème</th><th scope="col">Étudiant</th><th scope="col">Destination</th><th scope="col">Agent</th><th scope="col">Dernier contact</th><th scope="col">Statut</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for reclamation in recent_reclamations %}
+                            <tr>
+                                <td class="table-primary"><a class="table-link" href="{% url 'reclamation-detail' reclamation.pk %}">{{ reclamation.title }}</a></td>
+                                <td>{{ reclamation.get_type_de_probléme_display }}</td>
+                                <td>{{ reclamation.étudiant.first_name }} {{ reclamation.étudiant.last_name }}</td>
+                                <td>{{ reclamation.étudiant.destination.name }}</td>
+                                <td>{% if reclamation.agent %}{{ reclamation.agent.first_name }} {{ reclamation.agent.last_name }}{% else %}<span class="muted">Non assigné</span>{% endif %}</td>
+                                <td>{% if reclamation.last_update %}{{ reclamation.last_update|date:"d/m/Y" }}{% else %}Créé le {{ reclamation.created_at|date:"d/m/Y" }}{% endif %}</td>
+                                <td><span class="status status-{{ reclamation.status|slugify }}">{{ reclamation.status }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">✳</span>
+                <h3>Aucun dossier pour le moment</h3>
+                <p>{% if role == "agent" %}Les dossiers qui vous seront attribués apparaîtront ici.{% else %}Les réclamations apparaîtront ici dès leur création.{% endif %}</p>
+                {% if role == "team_leader" or role == "superuser" %}<a class="button button-secondary" href="{% url 'reclamation-create' %}">Créer une réclamation</a>{% endif %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

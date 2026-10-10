@@ -1,0 +1,127 @@
+{% extends "Tracker/base.html" %}
+
+{% block title %}{{ reclamation.title }} · Réclamation{% endblock %}
+
+{% block content %}
+    <div class="breadcrumb"><a href="{% url 'reclamation-list' %}">Réclamations</a><span aria-hidden="true">/</span><span>{{ reclamation.title }}</span></div>
+    <section class="detail-heading">
+        <div>
+            <p class="eyebrow">DOSSIER #{{ reclamation.pk }} · CRÉÉ LE {{ reclamation.created_at|date:"d/m/Y" }}</p>
+            <h1>{{ reclamation.title }}</h1>
+            <p class="muted">{{ reclamation.étudiant.first_name }} {{ reclamation.étudiant.last_name }} <span aria-hidden="true">·</span> {{ reclamation.étudiant.destination.name }}</p>
+        </div>
+        <span class="status status-large status-{{ reclamation.status|slugify }}">{{ reclamation.status }}</span>
+    </section>
+
+    <div class="detail-grid">
+        <div class="detail-main">
+            <section class="content-card case-card" aria-labelledby="case-title">
+                <div class="section-heading">
+                    <div><p class="eyebrow">CONTEXTE DU DOSSIER</p><h2 id="case-title">Demande initiale</h2></div>
+                </div>
+                <div class="case-body">
+                    <div class="info-grid">
+                        <div><span class="info-label">Étudiant</span><strong>{{ reclamation.étudiant.first_name }} {{ reclamation.étudiant.last_name }}</strong></div>
+                        <div><span class="info-label">Identifiant de service</span><strong>{{ reclamation.étudiant.service_id }}</strong></div>
+                        <div><span class="info-label">Destination</span><strong>{{ reclamation.étudiant.destination.name }}</strong></div>
+                        <div><span class="info-label">Agent responsable</span><strong>{% if reclamation.agent %}{{ reclamation.agent.first_name }} {{ reclamation.agent.last_name }}{% else %}Non assigné{% endif %}</strong></div>
+                        <div><span class="info-label">Créé le</span><strong>{{ reclamation.created_at|date:"d/m/Y à H:i" }}</strong></div>
+                    </div>
+                    <div class="case-description"><span class="info-label">Type de problème</span><p>{{ reclamation.get_type_de_probléme_display }}</p></div>
+                    <div class="case-description"><span class="info-label">Problème signalé</span><p>{{ reclamation.Probléme|linebreaksbr }}</p></div>
+                    {% if reclamation.Solution_proposée %}
+                        <div class="case-description"><span class="info-label">Solution proposée</span><p>{{ reclamation.Solution_proposée|linebreaksbr }}</p></div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="content-card timeline-card" aria-labelledby="timeline-title">
+                <div class="section-heading">
+                    <div><p class="eyebrow">HISTORIQUE COMPLET</p><h2 id="timeline-title">Contacts et changements de statut</h2></div>
+                    <span class="count-chip">{{ interactions|length }} interaction{{ interactions|length|pluralize:"s" }}</span>
+                </div>
+                {% if interactions %}
+                    <ol class="timeline">
+                        {% for interaction in interactions %}
+                            <li class="timeline-item">
+                                <span class="timeline-dot status-dot-{{ interaction.status|slugify }}" aria-hidden="true"></span>
+                                <div class="timeline-content">
+                                    <div class="timeline-topline">
+                                        <div><strong>{{ interaction.get_type_de_contact_display }}</strong><span class="timeline-date">{{ interaction.date|date:"d/m/Y" }}</span></div>
+                                        <span class="status status-{{ interaction.status|slugify }}">{{ interaction.status }}</span>
+                                    </div>
+                                    <p>{{ interaction.description|linebreaksbr }}</p>
+                                    <span class="timeline-author">Enregistré par {% if interaction.created_by %}{{ interaction.created_by.get_full_name|default:interaction.created_by.username }}{% else %}un membre de l’équipe{% endif %}</span>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <div class="empty-state compact-empty">
+                        <span class="empty-icon" aria-hidden="true">◷</span>
+                        <h3>Premier contact à consigner</h3>
+                        <p>L’historique commencera avec le premier échange de l’agent.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+
+        <aside class="detail-aside">
+            {% if can_assign_agent %}
+                <section class="content-card assignment-card" aria-labelledby="assignment-title">
+                    <div class="section-heading">
+                        <div><p class="eyebrow">RESPONSABLE DU DOSSIER</p><h2 id="assignment-title">Agent attribué</h2></div>
+                    </div>
+                    <form method="post" action="{% url 'reclamation-assign-agent' reclamation.pk %}" class="stacked-form">
+                        {% csrf_token %}
+                        <div class="form-field">
+                            <label for="{{ assignment_form.agent.id_for_label }}">{{ assignment_form.agent.label }}</label>
+                            {{ assignment_form.agent }}
+                            {% for error in assignment_form.agent.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                        </div>
+                        {% if reclamation.agent %}
+                            <p class="form-hint">Une notification dans l’application et un e-mail seront envoyés uniquement si l’agent change.</p>
+                            <button class="button button-secondary button-wide" type="submit">Mettre à jour l’attribution</button>
+                        {% else %}
+                            <p class="form-hint">L’agent choisi recevra une notification dans l’application et par e-mail.</p>
+                            <button class="button button-primary button-wide" type="submit">Attribuer à cet agent</button>
+                        {% endif %}
+                    </form>
+                </section>
+            {% endif %}
+            {% if can_log_interaction %}
+                <section class="content-card interaction-card" aria-labelledby="interaction-title">
+                    <div class="section-heading">
+                        <div><p class="eyebrow">SUIVI AGENT</p><h2 id="interaction-title">Consigner un contact</h2></div>
+                    </div>
+                    <form method="post" class="stacked-form">
+                        {% csrf_token %}
+                        {% if interaction_form.non_field_errors %}<div class="form-alert" role="alert">{{ interaction_form.non_field_errors }}</div>{% endif %}
+                        {% for field in interaction_form %}
+                            <div class="form-field">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                            </div>
+                        {% endfor %}
+                        <p class="form-hint">Le statut du dossier sera mis à jour et conservé dans l’historique.</p>
+                        <button class="button button-primary button-wide" type="submit">Enregistrer l’interaction</button>
+                    </form>
+                </section>
+            {% else %}
+                <section class="content-card status-card">
+                    <p class="eyebrow">SUIVI DU DOSSIER</p>
+                    <h2>Statut actuel</h2>
+                    <span class="status status-large status-{{ reclamation.status|slugify }}">{{ reclamation.status }}</span>
+                    <p class="muted">{% if role == "superuser" %}Vous pouvez consigner un contact et modifier le statut de n’importe quel dossier.{% else %}Seul l’agent assigné peut consigner un contact et actualiser le statut de ce dossier.{% endif %}</p>
+                </section>
+            {% endif %}
+            <section class="content-card student-card">
+                <p class="eyebrow">COORDONNÉES ÉTUDIANT</p>
+                <h2>{{ reclamation.étudiant.first_name }} {{ reclamation.étudiant.last_name }}</h2>
+                <a href="mailto:{{ reclamation.étudiant.email }}">{{ reclamation.étudiant.email }}</a>
+                <a href="tel:{{ reclamation.étudiant.Numéro_Téléphone }}">{{ reclamation.étudiant.Numéro_Téléphone }}</a>
+            </section>
+        </aside>
+    </div>
+{% endblock %}

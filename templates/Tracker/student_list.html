@@ -1,0 +1,53 @@
+{% extends "Tracker/base.html" %}
+
+{% block title %}Étudiants · Service Rétention{% endblock %}
+
+{% block content %}
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">GESTION DES ÉTUDIANTS</p>
+            <h1>Étudiants</h1>
+            <p class="muted">{% if role == "manager" %}Étudiants des destinations qui vous sont attribuées.{% else %}Consultez et gérez les dossiers étudiants.{% endif %}</p>
+        </div>
+        <a class="button button-primary" href="{% url 'student-create' %}">Ajouter un étudiant</a>
+    </section>
+    <section class="content-card">
+        <form method="get" action="{% url 'student-list' %}" class="filter-bar">
+            <label class="search-field">
+                <span class="visually-hidden">Rechercher un étudiant</span>
+                <input type="search" name="q" value="{{ query }}" placeholder="Nom, e-mail ou identifiant de service">
+            </label>
+            <button class="button button-secondary" type="submit">Rechercher</button>
+            {% if query %}<a class="clear-link" href="{% url 'student-list' %}">Effacer</a>{% endif %}
+        </form>
+        <div class="section-heading">
+            <div><p class="eyebrow">RÉPERTOIRE</p><h2>Tous les étudiants</h2></div>
+            <span class="count-chip">{{ students|length }} étudiant{{ students|length|pluralize:"s" }}</span>
+        </div>
+        {% if students %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th scope="col">Étudiant</th><th scope="col">E-mail</th><th scope="col">Téléphone</th><th scope="col">Destination</th><th scope="col">ID de service</th><th scope="col">Dossiers</th><th scope="col">Actions</th></tr></thead>
+                    <tbody>
+                        {% for student in students %}
+                            <tr>
+                                <td class="table-primary">{{ student.first_name }} {{ student.last_name }}</td>
+                                <td><a class="table-link" href="mailto:{{ student.email }}">{{ student.email }}</a></td>
+                                <td>{{ student.Numéro_Téléphone }}</td>
+                                <td>{{ student.destination.name }}</td>
+                                <td>{{ student.service_id }}</td>
+                                <td>{{ student.case_count }}</td>
+                                <td class="table-actions">
+                                    <a class="text-link" href="{% url 'student-update' student.pk %}">Modifier</a>
+                                    <a class="text-link" href="{% url 'student-delete' student.pk %}">Supprimer</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state"><span class="empty-icon" aria-hidden="true">♧</span><h3>Aucun étudiant trouvé</h3><p>Ajoutez un étudiant ou modifiez vos critères de recherche.</p></div>
+        {% endif %}
+    </section>
+{% endblock %}

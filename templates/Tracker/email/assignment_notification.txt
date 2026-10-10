@@ -1,0 +1,20 @@
+Bonjour {{ agent.first_name }},
+
+{{ actor_name }} vous a attribué une nouvelle réclamation.
+
+Réclamation : {{ reclamation.title }}
+Étudiant : {{ student_name }}
+Téléphone : {{ student.Numéro_Téléphone }}
+Destination : {{ destination }}
+Type de problème : {{ problem_type }}
+Statut : {{ reclamation.status }}
+Date : {{ created_at|date:"d/m/Y à H:i" }}
+
+Description :
+{{ reclamation.Probléme }}
+
+Solution proposée :
+{{ reclamation.Solution_proposée|default:"Aucune solution renseignée pour le moment." }}
+
+Connectez-vous à votre espace Service Rétention pour consulter le dossier,
+enregistrer vos échanges et mettre à jour son statut.

@@ -1,0 +1,77 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f4">
+    <title>{% block title %}Service Rétention{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'Tracker/css/app.css' %}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="{% url 'dashboard' %}">
+                <span class="brand-mark brand-logo"><img src="{% static 'fields/Campus International Logo.jpeg' %}" alt="Campus International Privé"></span>
+                <span>Student  <strong>Care</strong></span>
+            </a>
+            <p class="nav-label">ESPACE DE TRAVAIL</p>
+            <nav aria-label="Navigation principale">
+                <a class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}nav-item-active{% endif %}" href="{% url 'dashboard' %}">
+                    <span class="nav-icon" aria-hidden="true">⌂</span> Vue d’ensemble
+                </a>
+                <a class="nav-item {% if request.resolver_match.url_name == 'reclamation-list' %}nav-item-active{% endif %}" href="{% url 'reclamation-list' %}">
+                    <span class="nav-icon" aria-hidden="true">◎</span> Réclamations
+                </a>
+                <a class="nav-item {% if request.resolver_match.url_name == 'notification-list' %}nav-item-active{% endif %}" href="{% url 'notification-list' %}">
+                    <span class="nav-icon" aria-hidden="true">♧</span> Notifications
+                    {% if unread_notification_count %}<span class="notification-badge">{{ unread_notification_count }}</span>{% endif %}
+                </a>
+                {% if role == "manager" or role == "team_leader" or role == "superuser" %}
+                    <a class="nav-item {% if request.resolver_match.url_name == 'student-list' or request.resolver_match.url_name == 'student-create' or request.resolver_match.url_name == 'student-update' %}nav-item-active{% endif %}" href="{% url 'student-list' %}">
+                        <span class="nav-icon" aria-hidden="true">♧</span> Étudiants
+                    </a>
+                {% endif %}
+                {% if role == "manager" or role == "superuser" %}
+                    <a class="nav-item {% if request.resolver_match.url_name == 'agent-list' %}nav-item-active{% endif %}" href="{% url 'agent-list' %}">
+                        <span class="nav-icon" aria-hidden="true">♙</span> Équipe agents
+                    </a>
+                {% endif %}
+            </nav>
+            <div class="sidebar-bottom">
+                {% if user.is_superuser %}
+                    <a class="nav-item" href="{% url 'admin:index' %}">
+                        <span class="nav-icon" aria-hidden="true">⚙</span> Administration
+                    </a>
+                {% endif %}
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="nav-item nav-button" type="submit">
+                        <span class="nav-icon" aria-hidden="true">↪</span> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">ESPACE DE TRAVAIL</p>
+                    <p class="topbar-caption">
+                        {% if role == "manager" %}Vue manager
+                        {% elif role == "team_leader" %}Vue team leader
+                        {% elif role == "superuser" %}Vue administrateur
+                        {% else %}Espace agent{% endif %}
+                    </p>
+                </div>
+                <div class="user-chip">
+                    <span class="avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+                    <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+                </div>
+            </header>
+            {% block content %}{% endblock %}
+            <footer class="page-footer">Service Rétention <span aria-hidden="true">·</span> Espace sécurisé</footer>
+        </main>
+    </div>
+</body>
+</html>
